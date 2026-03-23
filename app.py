@@ -6,15 +6,16 @@ app = Flask(__name__)
 
 def get_connection():
     return mysql.connector.connect(
-        host="localhost",
-        user="lempuser",
+        host=os.getenv("DB_HOST"),
+        user=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD"),
-        database="lempdb"
+        database=os.getenv("DB_NAME"),
+        port=int(os.getenv("DB_PORT", "3306"))
     )
 
 @app.route("/")
 def home():
-    return "Flask + MySQL funcionando"
+    return "Flask + MySQL funcionando na AWS!!!"
 
 @app.route("/mensagens")
 def listar_mensagens():
@@ -27,11 +28,4 @@ def listar_mensagens():
     cursor.close()
     conn.close()
 
-    resposta = ""
-    for linha in resultados:
-        resposta += f"ID: {linha[0]} | Texto: {linha[1]}<br>"
-
-    return resposta
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    return "<br>".join([f"ID: {r[0]} | Texto: {r[1]}" for r in resultados])
